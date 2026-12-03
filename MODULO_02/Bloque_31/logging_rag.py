@@ -6,6 +6,7 @@ import re
 import sys
 import uuid
 
+from langchain_core.documents import Document
 from langchain_core.messages import AIMessage
 
 Documento = namedtuple("Documento", ["contenido", "fuente"])
@@ -53,7 +54,18 @@ def detectar_inyeccion(texto: str) -> list[str]:
 def filtrar_documentos_sospechosos(documentos):
     limpios, descartados = [], []
     for d in documentos:
-        coincidencias = detectar_inyeccion(d.contenido)
+        if isinstance(d, Documento):
+            contenido = d.contenido
+            fuente = d.fuente
+        elif isinstance(d, Document):
+            contenido = d.page_content
+            fuente = d.metadata.get("fuente", "desconocida")
+        else:
+            raise TypeError(
+                "Se esperaba Documento o langchain_core.documents.Document."
+            )
+
+        coincidencias = detectar_inyeccion(contenido)
         if coincidencias:
             descartados.append((d, coincidencias))
             logger.warning(
@@ -61,7 +73,7 @@ def filtrar_documentos_sospechosos(documentos):
                 extra={
                     "extra_data": {
                         "evento": "documento_descartado_por_inyeccion",
-                        "fuente": d.fuente,
+                        "fuente": fuente,
                         "n_patrones": len(coincidencias),
                     }
                 },
