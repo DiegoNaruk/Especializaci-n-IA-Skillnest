@@ -23,7 +23,7 @@ Deseable: RF-04
 Fuera de alcance: RF-05 (no hay frontend web en el alcance del programa), RF-06 (requiere credenciales bancarias y operación comercial en vivo)
 
 ## 3. Arquitectura de la solución
-Diagrama: docs/diagrama_arquitectura.png
+Diagrama: MODULO_03/Bloque_33/Diagrama_arquitectura.jpeg
 - Modelo: Gemini mediante API, con la clave almacenada en el archivo .env.
 - Vector store: Chroma persistido en la carpeta indice/ con el tarifario, zonas de cobertura y políticas de carga.
 - Orquestación: LangGraph para coordinar recuperación semántica, filtro de inyección, cálculo simulado de flete, citas y aprobación humana.
@@ -31,7 +31,22 @@ Diagrama: docs/diagrama_arquitectura.png
 - Empaquetado: Docker con el índice vectorial montado como volumen y variables de entorno externas.
 
 ## 4. Criterios de aceptación
-[PENDIENTE: se completa en el Bloque 34]
+- CA-01 (RF-01): Al enviar a "POST /consulta" el JSON {"consulta": "Cotiza un flete de carga liviana desde Talagante a San Bernardo"}, la respuesta es JSON e incluye "respuesta", "tarifa_desglosada" y "condiciones".
+- CA-02 (RF-01): Al enviar a "POST /consulta" el JSON {"consulta": "Cotiza carga liviana desde Talagante"}, el JSON indica que falta el destino y no entrega una tarifa.
+- CA-03 (RF-02): Con un documento de prueba "tarifario_fletes_ligeros" que cubre Talagante–San Bernardo, al consultar ese tramo el JSON cita "tarifario_fletes_ligeros" como fuente de la respuesta.
+- CA-04 (RF-03): Con datos simulados que registran la orden "FF-001" como "pendiente" y una tarifa de 28000 CLP para Talagante–San Bernardo con carga liviana, al consultar esa orden y tramo el servicio devuelve "pendiente" y 28000 CLP.
+- CA-05 (RNF-01): Al medir 10 consultas de prueba de CA-01 de principio a fin, al menos 9 responden en menos de 5 segundos.
+- CA-06 (RNF-02): Tras ejecutar 10 consultas con mensajes y datos personales de prueba distintos, ninguna línea del registro contiene un mensaje completo ni los datos personales usados; solo se registran longitudes, trace_id y conteos.
+- CA-07 (RNF-03): En un equipo limpio con Docker instalado, siguiendo el README desde el inicio, el contenedor arranca y responde a CA-01 en menos de 10 minutos.
 
 ## 5. Plan de construcción por hitos
-[PENDIENTE: se completa en el Bloque 34]
+Horas disponibles: 0 h
+Margen de imprevistos: 0 h
+
+El presupuesto estima 10 h de construcción (3 h de API, 2 h de recuperación, 2 h de datos simulados y 3 h de contenedor). Con 0 h disponibles, el presupuesto para construcción, la reserva calculada y el margen son 0 h. El plan preliminar incluye además una estimación de 6 h para pruebas, documentación y defensa: suma 16 h frente a un tope de 0 h. **No es viable con el tiempo disponible**; se necesita más tiempo o redefinir el alcance antes de comprometerlo. RF-04 sigue siendo deseable y no se incluye en esta estimación.
+
+- H1 (3 h): Crear el endpoint FastAPI y validar consultas completas e incompletas. Cubre: RF-01. Se comprueba con: CA-01, CA-02.
+- H2 (2 h): Indexar el tarifario y devolver las fuentes recuperadas. Cubre: RF-02. Se comprueba con: CA-03.
+- H3 (2 h): Añadir datos simulados de órdenes y tarifas por tramo y carga. Cubre: RF-03. Se comprueba con: CA-04.
+- H4 (3 h): Empaquetar el servicio y el índice en Docker. Cubre: RNF-03. Se comprueba con: CA-07.
+- H5 (6 h): Ejecutar pruebas de latencia y registros, documentar los resultados y ensayar la defensa. Cubre: RNF-01, RNF-02. Se comprueba con: CA-05, CA-06.
