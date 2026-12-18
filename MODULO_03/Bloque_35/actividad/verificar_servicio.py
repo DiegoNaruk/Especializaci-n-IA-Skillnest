@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from servicio.main import app
+from MODULO_03.Bloque_37.servicio.main import app
 
 cliente = TestClient(app)
 PREGUNTA_COBERTURA = "Cual es la cobertura y politica de peaje en Talagante?"

@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 
-from servicio import logica
-from servicio.esquemas import ConsultaFlete, EstadoDespacho, RespuestaFlete
+from MODULO_03.Bloque_37.servicio import logica
+from MODULO_03.Bloque_37.servicio.esquemas import ConsultaFlete, EstadoDespacho, RespuestaFlete
 
 app = FastAPI(
     title="Friendly Flete API",

@@ -1,0 +1,9 @@
+{
+  "nombre": "tarifario_fletes_ligeros",
+  "origen": "Talagante",
+  "destino": "San Bernardo",
+  "tipo_carga": "liviana",
+  "tarifa_base_clp": 28000,
+  "recargos_clp": 0,
+  "condiciones": "Tarifa simulada para carga liviana de Talagante a San Bernardo; no confirma disponibilidad ni pago."
+}
