@@ -17,5 +17,6 @@ def test_contexto_vacio_no_inventa_fragmentos():
     assert "Contexto:\n\nPregunta: Consulta" in prompt
 
 
-def test_prompt_es_un_texto():
-    assert isinstance(construir_prompt("Consulta", []), str)
+def test_contrato_prompt_es_un_texto_con_y_sin_fragmentos():
+    for fragmentos in ([], [{"fuente": "a", "texto": "Dato"}]):
+        assert isinstance(construir_prompt("Consulta", fragmentos), str)

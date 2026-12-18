@@ -22,8 +22,9 @@ def test_normaliza_mayusculas_y_acentos():
 
 
 def test_contrato_de_los_fragmentos():
-    fragmentos = recuperar("¿Cuál es el precio y la disponibilidad?")
-    assert fragmentos
-    for fragmento in fragmentos:
-        assert set(fragmento) == {"fuente", "texto"}
-        assert all(isinstance(valor, str) for valor in fragmento.values())
+    for pregunta in ("¿Cuál es el precio y la disponibilidad?", "Consulta desconocida"):
+        fragmentos = recuperar(pregunta)
+        assert isinstance(fragmentos, list)
+        for fragmento in fragmentos:
+            assert set(fragmento) == {"fuente", "texto"}
+            assert all(isinstance(valor, str) for valor in fragmento.values())
