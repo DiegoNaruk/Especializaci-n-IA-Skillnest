@@ -30,3 +30,20 @@ patrones; no garantiza detectar todas las credenciales.
 La selección explícita del motor de respaldo, sus límites y su condición de
 retiro se describen en [respaldos.md](docs/respaldos.md). El registro consulta
 el motor activo en `/salud` y cuenta también las pruebas omitidas.
+
+## Verificar la evidencia
+
+```bash
+python -m MODULO_03.Bloque_41.verificar_registro
+python -m pytest -q MODULO_03/Bloque_41/test_verificar_registro.py
+```
+
+El verificador funciona sin Docker y comprueba estructura, notas, commit,
+cifras, declaración del respaldo y posibles secretos. El commit registrado
+debe ser un antecesor de `HEAD` y la ejecución debe haberse registrado sin
+cambios. También detecta cambios confirmados y locales en el código de la
+ejecución y de sus pruebas: Bloques 35–40 usados por esta solución y el
+generador del Bloque 41. No comprueba código de otras actividades, ni considera
+documentación, cachés o el propio verificador como cambios de la ejecución.
+La revisión cruzada por otra persona sigue pendiente: las comprobaciones
+automáticas no demuestran la veracidad de las observaciones.
