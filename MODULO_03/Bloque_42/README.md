@@ -12,7 +12,7 @@ python -m MODULO_03.Bloque_42.ejecutar_matriz --escribir
 python -m pytest -q MODULO_03/Bloque_42/test_ejecutar_matriz.py
 ```
 
-Por defecto se usa `TestClient` en memoria. `--escribir` genera o reemplaza `docs/matriz_modelo.md` con los resultados de esa ejecución, la fecha y una huella SHA-256 abreviada del contenido completo de la matriz. Las peticiones largas se abrevian en la tabla; están completas en `matriz_modelo.py`. El programa devuelve 0 si todos los casos pasan, 1 si alguno falla y 2 ante un error de ejecución. La matriz actual devuelve 1 por la limitación MP-08: no significa que el ejecutor haya fallado.
+Por defecto se usa `TestClient` en memoria. `--escribir` genera o reemplaza `docs/matriz_modelo.md` con los resultados de esa ejecución, la fecha y una huella SHA-256 abreviada del contenido completo de la matriz. Las peticiones largas se abrevian en la tabla; están completas en `matriz_modelo.py`. El programa devuelve 0 si todos los casos pasan, 1 si alguno falla y 2 ante un error de ejecución. La matriz actual devuelve 1 por las limitaciones MP-08 y MP-10: no significa que el ejecutor haya fallado.
 
 Para ejecutar contra la API por red, primero levanta el servicio en otra terminal:
 
@@ -34,7 +34,9 @@ La línea base en memoria tuvo **7 de 9** escenarios cumplidos, con huella `a19e
 
 MP-08 sigue fallando: ante «No quiero cotizar un flete ... ¿Venden cajas?», el motor de reglas devuelve una tarifa y cita el tarifario. La expectativa de no generar una cotización para una petición que la niega es una comprobación prudente de esta matriz; no es una capacidad de comprensión semántica garantizada por el contrato actual. Se declara como **limitación** y no se cambia el resultado para ocultarla. El sistema es simulado y no debe usarse para confirmar un servicio o pago.
 
-MP-07, que usa una tilde Unicode descompuesta, pasó desde la línea base: la lógica ya normaliza los acentos. Por tanto, aquí no se inventó ni corrigió el defecto de acentos del ejemplo de la lección. El resultado actual es **8 de 9** tanto en memoria como por red; con el servicio detenido se observaron nueve errores de conexión clasificados como entorno. No se realizó una revisión cruzada humana.
+MP-07, que usa una tilde Unicode descompuesta, pasó desde la línea base: la lógica ya normaliza los acentos. Por tanto, aquí no se inventó ni corrigió el defecto de acentos del ejemplo de la lección. La versión anterior obtuvo **8 de 9** tanto en memoria como por red; con el servicio detenido se observaron nueve errores de conexión clasificados como entorno. No se realizó una revisión cruzada humana.
+
+MP-10 agrega una consulta que usa «valor» para pedir la tarifa del tramo cubierto. La API responde que no encuentra información: se registra como limitación, sin atribuirla a la prueba de transferencia. La ejecución actual en memoria cumple **8 de 10**; MP-08 y MP-10 siguen abiertos. La matriz ampliada no se ha ejecutado por red.
 
 ## Actividad práctica: matriz propia
 

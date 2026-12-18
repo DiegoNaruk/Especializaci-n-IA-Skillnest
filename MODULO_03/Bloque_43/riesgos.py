@@ -111,9 +111,9 @@ RIESGOS: list[Riesgo] = [
         "id": "R-07", "descripcion": "Respuestas incompletas o incorrectas y latencia ante consultas ambiguas.",
         "probabilidad": 3, "impacto": 2,
         "mitigacion": "Propuesta: mejorar interpretación de intención y medir tiempos contra un objetivo acordado.",
-        "evidencias": ["matriz:MP-08"],
-        "estado": "pendiente", "probabilidad_residual": 3, "impacto_residual": 2, "limites": ["MP-08"],
-        "nota": "MP-08 reproduce el error de negación en la API simulada; no mide una latencia objetivo.",
+        "evidencias": ["matriz:MP-08", "matriz:MP-10"],
+        "estado": "pendiente", "probabilidad_residual": 3, "impacto_residual": 2, "limites": ["MP-08", "MP-10"],
+        "nota": "MP-08 reproduce el error de negación y MP-10 el sinónimo no reconocido; no miden latencia.",
         "supervision": {
             "rol": "responsable funcional por designar", "frecuencia": "semanal",
             "actividad": "revisar consultas ambiguas y acordar un objetivo de latencia", "estado": "propuesta",

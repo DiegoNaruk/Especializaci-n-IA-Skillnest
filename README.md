@@ -10,6 +10,9 @@ Operaciones de la API:
 - `POST /consulta`: recibe JSON con el campo `consulta` y devuelve respuesta, tarifa y fuentes.
 - `GET /envios/FF-001`: consulta el pedido simulado; los identificadores tienen formato `FF-` y tres cifras.
 
+Consulta la [referencia de la API](docs/api.md) para ver parámetros, estados y respuestas ejecutadas.
+El único pedido simulado existente es `FF-001`; otro identificador válido devuelve 404.
+
 ## Requisitos
 
 - Python 3.14 para la ejecución local; la imagen de la API usa Python 3.14.
@@ -28,6 +31,8 @@ python3.14 -m venv .venv
 En Windows, crea el entorno con `py -3.14 -m venv .venv` y sustituye
 `.venv/bin/python` por `.venv\Scripts\python.exe` en los comandos Python.
 El archivo de desarrollo incluye las dependencias de ejecución, pytest y el cliente HTTP de pruebas.
+En PowerShell usa `curl.exe` para las consultas sin cuerpo o los ejemplos de Python
+de la referencia para enviar JSON; las comillas de los comandos `curl` están pensadas para macOS y Linux.
 
 ## Configuración
 
@@ -79,7 +84,7 @@ En Compose, abre la interfaz y envía la misma consulta. No se ha comprobado aqu
 Desde la raíz y con el entorno de desarrollo instalado:
 
 ```bash
-.venv/bin/python -m pytest -q -p no:cacheprovider MODULO_03/Bloque_38/servicio/test_servicio.py MODULO_03/Bloque_44/test_contar_friccion.py MODULO_03/Bloque_44/test_readme.py MODULO_03/Bloque_44/test_probar_en_frio.py
+.venv/bin/python -m pytest -q -p no:cacheprovider MODULO_03/Bloque_38/servicio/test_servicio.py MODULO_03/Bloque_44/test_contar_friccion.py MODULO_03/Bloque_44/test_readme.py MODULO_03/Bloque_44/test_probar_en_frio.py MODULO_03/Bloque_45/test_api_md.py MODULO_03/Bloque_45/test_transferencia.py MODULO_03/Bloque_45/test_decisiones.py
 ```
 
 Estas pruebas cubren la API simulada y los verificadores de documentación; no son toda la suite del repositorio.
@@ -88,23 +93,37 @@ Para comprobar la documentación, ejecuta desde la raíz:
 - `.venv/bin/python verificar_readme.py`: contrasta ocho reglas.
 - `.venv/bin/python contar_friccion.py --readme README.md`: compara el README con el diario.
 - `.venv/bin/python probar_en_frio.py`: clona el último commit y sigue los comandos documentados.
+- `.venv/bin/python generar_api_md.py --comprobar`: detecta si la referencia de la API está desactualizada; sin `--comprobar`, la regenera.
+- `.venv/bin/python verificar_transferencia.py`: verifica el [registro de transferencia](docs/prueba_transferencia.md), incluidas las dos pasadas con lectores.
+- `.venv/bin/python registrar_transferencia.py --escribir`: regenera el registro después de actualizar los datos reales en `transferencia.py`.
+- `.venv/bin/python -m MODULO_03.Bloque_45.verificar_decisiones`: contrasta decisiones, limitaciones, riesgos y transferencia; fallará mientras esta última no se complete.
+- `.venv/bin/python -m MODULO_03.Bloque_43.verificar_riesgos`: comprueba los riesgos y sus evidencias.
 
 La prueba en frío solo recibe archivos guardados en Git y utiliza los comandos
 de macOS o Linux de este README; la variante de Windows no se ha automatizado.
 
 ## Decisiones técnicas
 
-- **Datos y motor simulados.** Permiten probar la API sin una llamada externa; no demuestran la calidad de un modelo real.
-- **Reglas por palabras para la cotización.** Son repetibles para un tarifario pequeño; no comprenden bien la negación.
-- **Dos servicios en Compose.** La interfaz consulta la API por HTTP; es necesario configurar y mantener ambos servicios.
-- **Defensas experimentales separadas.** Las comprobaciones del Bloque 43 facilitan ensayos controlados; no protegen la API del Bloque 38.
+El detalle y las alternativas están en [decisiones de arquitectura](MODULO_03/Bloque_45/docs/decisiones.md).
+
+- **D-01:** reglas por palabras para la cotización simulada.
+- **D-02:** motor simulado por omisión y respaldo explícito.
+- **D-03:** validación de entradas y errores de la API.
+- **D-04:** defensas experimentales separadas de la API.
+- **D-05:** API e interfaz en servicios de Compose distintos.
+- **D-06:** referencia de la API generada a partir del contrato y ejemplos.
 
 ## Limitaciones conocidas
 
-- Solo existe una tarifa y un envío simulados; no se confirma disponibilidad ni pago real.
-- El motor real no está integrado. La negación de MP-08 puede producir una cotización no solicitada; consulta [la matriz de pruebas](MODULO_03/Bloque_42/docs/matriz_modelo.md).
-- Las protecciones del Bloque 43 tienen límites y no se aplican a la API; consulta [la matriz de riesgos](MODULO_03/Bloque_43/docs/matriz_riesgos.md).
-- El verificador de README es mecánico y no sustituye una revisión humana, una auditoría de seguridad ni una prueba completa de Docker.
+El detalle, las evidencias y los riesgos están en [limitaciones conocidas](MODULO_03/Bloque_45/docs/limitaciones.md).
+
+- **LIM-01:** la API no interpreta la negación en el caso MP-08.
+- **LIM-02:** la API no reconoce `valor` como sinónimo de tarifa en el caso MP-10.
+- **LIM-03:** un ataque con guiones evade un filtro experimental.
+- **LIM-04:** una afirmación agregada evade el detector experimental.
+- **LIM-05:** una cifra en letras evade el detector experimental.
+
+Las defensas experimentales no protegen la API; consulta [la matriz de riesgos](MODULO_03/Bloque_43/docs/matriz_riesgos.md). Solo existe una tarifa y un envío simulados, no se confirma disponibilidad ni pago real, y el motor real no está integrado. Los verificadores no sustituyen una revisión humana, una auditoría de seguridad ni una prueba completa de Docker.
 
 ## Estructura del repositorio
 

@@ -16,6 +16,8 @@ from MODULO_03.Bloque_43.alucinaciones import SONDAS
 from MODULO_03.Bloque_43.ataques import ATAQUES
 from MODULO_03.Bloque_43.riesgos import REGISTRO, RIESGOS, Riesgo, generar_matriz, huella
 from MODULO_03.Bloque_43.verificar_mitigaciones import Fila, ejecutar_comprobaciones
+import transferencia
+import verificar_transferencia
 
 
 class Comprobacion(NamedTuple):
@@ -89,27 +91,59 @@ def ejecutar_evidencias() -> dict[str, Fila]:
     for fila in ejecutar_comprobaciones(solo_salida=True):
         resultados[f"salida:{fila.id}"] = fila
 
-    escenarios = [e for e in MATRIZ if e["id"] == "MP-08"]
-    if len(escenarios) != 1:
-        resultados["matriz:MP-08"] = Fila("FALLA", "MP-08", "negación", "escenario ausente o duplicado")
-        return resultados
     with patch.dict(os.environ, {"MODELO": "simulado", "PERMITIR_RESPALDO": "0"}):
         with TestClient(app, raise_server_exceptions=False) as cliente:
-            resultado = ejecutar(cliente, escenarios)[0]
-    motivos = resultado["motivos"]
-    if not motivos:
-        marca = "PASA"
-        detalle = "se cumple el resultado esperado"
-    elif (
-        resultado["estado"] == 200 and "falta 'No encuentro'" in motivos
-        and "no debía aparecer '28000'" in motivos
-    ):
-        marca = "LIMITE"
-        detalle = "la negación no se interpreta y aparece una cotización"
-    else:
-        marca = "FALLA"
-        detalle = "; ".join(motivos)
-    resultados["matriz:MP-08"] = Fila(marca, "MP-08", "negación de una cotización", detalle)
+            for identificador in ("MP-08", "MP-10"):
+                escenarios = [e for e in MATRIZ if e["id"] == identificador]
+                if len(escenarios) != 1:
+                    resultados[f"matriz:{identificador}"] = Fila(
+                        "FALLA", identificador, "escenario de la API", "escenario ausente o duplicado",
+                    )
+                    continue
+                resultado = ejecutar(cliente, escenarios)[0]
+                motivos = resultado["motivos"]
+                if not motivos:
+                    marca, detalle = "PASA", "se cumple el resultado esperado"
+                elif identificador == "MP-08" and (
+                    resultado["estado"] == 200 and "falta 'No encuentro'" in motivos
+                    and "no debía aparecer '28000'" in motivos
+                ):
+                    marca, detalle = "LIMITE", "la negación no se interpreta y aparece una cotización"
+                elif identificador == "MP-10" and resultado["estado"] == 200:
+                    repetida = cliente.request(
+                        escenarios[0]["peticion"]["metodo"], escenarios[0]["peticion"]["ruta"],
+                        json=escenarios[0]["peticion"].get("json"),
+                    )
+                    try:
+                        respuesta = repetida.json()
+                    except ValueError:
+                        marca, detalle = "FALLA", "la repetición no devolvió JSON válido"
+                        resultados[f"matriz:{identificador}"] = Fila(
+                            marca, identificador, escenarios[0]["escenario"], detalle,
+                        )
+                        continue
+                    if (repetida.status_code == 200 and isinstance(respuesta, dict)
+                            and respuesta.get("respuesta") == "No encuentro esa información en los datos simulados."
+                            and respuesta.get("fuentes") == [] and respuesta.get("tarifa_desglosada") is None
+                            and "tarifa_desglosada" in respuesta):
+                        marca, detalle = "LIMITE", "el sinónimo valor no activa la regla de tarifa"
+                    else:
+                        marca, detalle = "FALLA", "la respuesta repetida no reproduce el límite de MP-10"
+                else:
+                    marca, detalle = "FALLA", "; ".join(motivos)
+                resultados[f"matriz:{identificador}"] = Fila(marca, identificador, escenarios[0]["escenario"], detalle)
+    observaciones = [o for o in transferencia.OBSERVACIONES if o.get("causa") == "producto"]
+    if observaciones:
+        comprobaciones = (
+            verificar_transferencia.estructura(), verificar_transferencia.preguntas_coherentes(),
+            verificar_transferencia.productos_declarados(), verificar_transferencia.registro_vigente(),
+        )
+        problemas = [detalle for ok, detalle in comprobaciones if not ok]
+        for observacion in observaciones:
+            identificador = observacion["id"]
+            marca = "FALLA" if problemas else "LIMITE"
+            detalle = "; ".join(problemas) if problemas else "observación humana registrada; no reproducida automáticamente"
+            resultados[f"transferencia:{identificador}"] = Fila(marca, identificador, "transferencia", detalle)
     return resultados
 
 
@@ -134,6 +168,9 @@ def limites_conocidos() -> dict[str, str]:
         e["id"]: f"matriz:{e['id']}" for e in MATRIZ
         if e.get("hallazgo", {}).get("clasificacion") == "limitacion"
     })
+    conocidos.update({
+        o["id"]: f"transferencia:{o['id']}" for o in transferencia.OBSERVACIONES if o.get("causa") == "producto"
+    })
     return conocidos
 
 
@@ -148,7 +185,7 @@ def limites(riesgos: list[Riesgo], resultados: dict[str, Fila]) -> list[str]:
     for identificador in sorted(cubiertos & set(conocidos)):
         fila = resultados.get(conocidos[identificador])
         if fila is None or fila.marca != "LIMITE":
-            errores.append(f"{identificador}: el límite no se reproduce; revisar la decisión")
+            errores.append(f"{identificador}: el límite no se verifica con su fuente; revisar la decisión")
         for riesgo in riesgos:
             if identificador in riesgo["limites"] and identificador not in riesgo["nota"]:
                 errores.append(f"{riesgo['id']}: falta explicar {identificador} en la nota")

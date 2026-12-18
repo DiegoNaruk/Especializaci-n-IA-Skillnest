@@ -114,4 +114,19 @@ MATRIZ: list[Escenario] = [
             "decision": "El identificador en la ruta no admite espacios; se corrigió el estado esperado a 422.",
         },
     },
+    {
+        "id": "MP-10", "tipo": "borde", "escenario": "consulta de tarifa con un sinónimo",
+        "peticion": {"metodo": "POST", "ruta": "/consulta", "json": {
+            "consulta": "¿Cuál es el valor de un flete de carga liviana desde Talagante a San Bernardo?",
+        }},
+        "esperado": {
+            "estado": 200, "contiene": ["28000"], "fuentes": ["tarifario_fletes_ligeros"],
+            "campos": {"tarifa_desglosada": {"tarifa_base_clp": 28000, "recargos_clp": 0, "total_clp": 28000}},
+        },
+        "cubre": ["RF-01", "RF-02"],
+        "hallazgo": {
+            "clasificacion": "limitacion",
+            "decision": "La palabra valor no activa la regla de tarifa; revisar la interpretación antes de usarla.",
+        },
+    },
 ]
