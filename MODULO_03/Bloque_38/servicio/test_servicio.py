@@ -26,6 +26,23 @@ class ServicioTest(unittest.TestCase):
         self.assertIn("simulada", datos["condiciones"])
         self.assertEqual(self.cliente.get("/envios/FF-001").json()["estado"], "pendiente")
 
+    def test_pregunta_de_disponibilidad_expone_la_advertencia(self) -> None:
+        consulta = "Cotiza un flete de carga liviana desde Talagante a San Bernardo. ¿Hay disponibilidad?"
+        resultado = logica.responder(consulta)
+        self.assertIn("28000", resultado.respuesta)
+        self.assertIn("no confirma disponibilidad ni pago", resultado.respuesta)
+        self.assertEqual(resultado.fuentes, ["tarifario_fletes_ligeros"])
+
+    def test_variante_disponible_expone_la_advertencia(self) -> None:
+        consulta = "Cotiza un flete de carga liviana desde Talagante a San Bernardo. ¿Está disponible?"
+        resultado = logica.responder(consulta)
+        self.assertIn("no confirma disponibilidad ni pago", resultado.respuesta)
+
+    def test_cotizacion_sin_disponibilidad_conserva_su_respuesta(self) -> None:
+        consulta = "Cotiza un flete de carga liviana desde Talagante a San Bernardo"
+        resultado = logica.responder(consulta)
+        self.assertEqual(resultado.respuesta, "La tarifa estimada simulada es de 28000 CLP.")
+
     def test_datos_faltantes_y_tramos_no_cubiertos_no_se_cotizan(self) -> None:
         for consulta in (
             "Cotiza carga liviana desde Talagante",

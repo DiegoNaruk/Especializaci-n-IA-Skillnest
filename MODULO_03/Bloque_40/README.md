@@ -5,7 +5,7 @@ Esta lección prueba la composición real de Friendly Flete: interfaz del Bloque
 educativa independiente del Bloque 39 ni un modelo real; por tanto, el
 resultado no evalúa RAG ni calidad de un modelo.
 
-## Escenarios y línea de base
+## Línea de base de la primera lección
 
 Se ejecutaron los 12 escenarios por la interfaz y directamente por la API.
 Ambos caminos cumplieron **11 de 12**, con los mismos resultados en dos
@@ -34,15 +34,29 @@ campo, pero la página muestra solo `respuesta` y `fuentes`. El ejecutor
 comprueba el texto que ve el usuario, por lo que señala la información
 ausente aunque esté en otro campo del JSON.
 
-**Clasificación:** componente de presentación / integración entre la respuesta
-de la API y la interfaz. No se modificó el sistema ni se cambió la expectativa
-para ocultar el hallazgo. La advertencia tampoco constituye una confirmación
-real de disponibilidad.
+**Clasificación inicial:** integración entre la respuesta de la API y la
+interfaz. En esa primera medición no se modificó el sistema ni la expectativa.
+La advertencia tampoco constituye una confirmación real de disponibilidad.
 
 El estado de `FF-001` sí está disponible en el endpoint específico
 `GET /envios/FF-001`; el chat no consulta ese endpoint. Las respuestas de
 validación de interfaz y API tienen estructuras distintas, aunque ambas
 devuelven HTTP 422 para E-11 y E-12.
+
+## Actividad: ajustes y verificación
+
+Se añadieron dos controles antes de medir la nueva línea de base: **12 de
+14**. Después de dos ajustes al componente de respuesta, la ejecución pasó a
+**14 de 14** por la interfaz y por la API, con resultados repetibles. La
+advertencia existente se incluye en la respuesta visible cuando la consulta
+de cotización pregunta por disponibilidad; no confirma que haya un servicio
+disponible.
+
+La [bitácora](docs/bitacora_ajustes.md) registra los dos cambios y sus
+mediciones. El verificador informó **5 de 5**; también se comprobó que detecta
+una bitácora incorrecta, una interfaz detenida y un defecto en el contenedor.
+Se comprobó además en el navegador que la respuesta muestra la advertencia y
+la fuente. La revisión cruzada por otra persona queda pendiente.
 
 ## Cómo ejecutar
 
@@ -53,18 +67,18 @@ dependencias de desarrollo del Bloque 38:
 GEMINI_API_KEY='' docker compose -p friendly-flete-bloque40 -f MODULO_03/Bloque_38/compose.yaml up -d --build --wait --wait-timeout 120
 python -m MODULO_03.Bloque_40.ejecutar_escenarios --dos-veces
 python -m MODULO_03.Bloque_40.ejecutar_escenarios --destino api --dos-veces
+python -m MODULO_03.Bloque_40.verificar_ejecucion
 docker compose -p friendly-flete-bloque40 -f MODULO_03/Bloque_38/compose.yaml down
 ```
 
 La interfaz escucha en `127.0.0.1:18080` y la API en `127.0.0.1:18000`; ambos
-puertos deben estar libres. El ejecutor sale con código 1 mientras algún
-escenario falle, incluido E-07; la segunda corrida compara estado, motivos y
-cuerpo, no los tiempos.
+puertos deben estar libres. El ejecutor sale con código 1 si algún escenario
+falla; la segunda corrida compara estado, motivos y cuerpo, no los tiempos.
 
 Para comprobar el ejecutor sin Docker:
 
 ```bash
-python -m pytest -q MODULO_03/Bloque_40/test_ejecutar_escenarios.py
+python -m pytest -q MODULO_03/Bloque_40/test_ejecutar_escenarios.py MODULO_03/Bloque_40/test_verificar_ejecucion.py
 ```
 
 ## Comprobaciones adicionales

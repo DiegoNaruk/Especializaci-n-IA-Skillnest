@@ -57,8 +57,11 @@ def responder(consulta: str) -> Respuesta:
 
     base = TARIFARIO["tarifa_base_clp"]
     recargos = TARIFARIO["recargos_clp"]
+    respuesta = f"La tarifa estimada simulada es de {base + recargos} CLP."
+    if re.search(r"\b(?:disponibilidad|disponible)\b", texto):
+        respuesta = f"{respuesta} {TARIFARIO['condiciones']}"
     return Respuesta(
-        respuesta=f"La tarifa estimada simulada es de {base + recargos} CLP.",
+        respuesta=respuesta,
         tarifa_desglosada=TarifaDesglosada(
             tarifa_base_clp=base, recargos_clp=recargos, total_clp=base + recargos
         ),

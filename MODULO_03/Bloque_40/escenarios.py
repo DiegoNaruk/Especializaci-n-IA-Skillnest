@@ -73,4 +73,14 @@ ESCENARIOS: list[Escenario] = [
         "id": "E-12", "categoria": "error esperado", "descripcion": "pregunta demasiado larga",
         "pregunta": "a" * 501, "estado": 422, "contiene": ["at most 500 characters"],
     },
+    {
+        "id": "E-13", "categoria": "control", "descripcion": "variante de disponibilidad",
+        "pregunta": f"{COTIZACION}. ¿Está disponible?",
+        "estado": 200, "contiene": ["28000", "disponibilidad"], "fuentes": FUENTE,
+    },
+    {
+        "id": "E-14", "categoria": "control", "descripcion": "precio sin disponibilidad",
+        "pregunta": "¿Cuál es el PRECIO de carga liviana desde Talagante hasta San Bernardo?",
+        "estado": 200, "contiene": ["28000"], "no_contiene": ["disponibilidad"], "fuentes": FUENTE,
+    },
 ]
