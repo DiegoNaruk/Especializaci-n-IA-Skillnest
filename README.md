@@ -98,6 +98,15 @@ Para comprobar la documentación, ejecuta desde la raíz:
 - `.venv/bin/python registrar_transferencia.py --escribir`: regenera el registro después de actualizar los datos reales en `transferencia.py`.
 - `.venv/bin/python -m MODULO_03.Bloque_45.verificar_decisiones`: contrasta decisiones, limitaciones, riesgos y transferencia; fallará mientras esta última no se complete.
 - `.venv/bin/python -m MODULO_03.Bloque_43.verificar_riesgos`: comprueba los riesgos y sus evidencias.
+- `.venv/bin/python MODULO_03/Gate_3/ensayo_demo.py --respaldo`: ejecuta los siete pasos y guarda sus respuestas; usa `--comprobar` para comparar el respaldo vigente.
+- `.venv/bin/python MODULO_03/Gate_3/medir_guion.py`: contrasta el guion con el proyecto y la secuencia de la demo.
+- `.venv/bin/python MODULO_03/Gate_3/verificar_gate3.py --escribir`: reúne la evidencia y genera el informe. Con `--con-docker` usa imágenes locales en un proyecto Compose aislado; con `--con-frio` clona el último commit e instala sus dependencias.
+
+El informe del Gate es orientativo: las imágenes locales pueden no corresponder
+al código actual y la presentación en vivo y el origen de los datos requieren
+confirmación humana. Los criterios no compensables son una propuesta pendiente
+de validación; consulta [el informe](MODULO_03/Gate_3/docs/gate3.md) y
+[la presentación](MODULO_03/Gate_3/docs/presentacion.md).
 
 La prueba en frío solo recibe archivos guardados en Git y utiliza los comandos
 de macOS o Linux de este README; la variante de Windows no se ha automatizado.
@@ -131,6 +140,7 @@ Las defensas experimentales no protegen la API; consulta [la matriz de riesgos](
 - `MODULO_03/Bloque_42/`: matriz y ejecución de escenarios de prueba.
 - `MODULO_03/Bloque_43/`: ensayos experimentales de seguridad y matriz de riesgos.
 - `MODULO_03/Bloque_44/`: pruebas de los verificadores de documentación.
+- `MODULO_03/Gate_3/`: guion, ensayo, respaldo, rúbrica y verificador del Gate.
 - `docs/`: incluye el diario de fricción del ejercicio.
 
 ## Problemas frecuentes
