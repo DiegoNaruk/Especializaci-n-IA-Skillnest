@@ -67,8 +67,9 @@ def responder(consulta: str) -> Respuesta:
     )
 
 
-def estado_envio(pedido_id: str) -> EstadoEnvio:
+def estado_envio(pedido_id: str) -> EstadoEnvio | None:
     codigo = pedido_id.upper()
-    return EstadoEnvio(
-        pedido_id=codigo, estado=PEDIDOS.get(codigo, "sin información"), simulado=True
-    )
+    estado = PEDIDOS.get(codigo)
+    if estado is None:
+        return None
+    return EstadoEnvio(pedido_id=codigo, estado=estado, simulado=True)

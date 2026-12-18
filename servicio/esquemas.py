@@ -1,9 +1,12 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Consulta(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     consulta: str = Field(
-        min_length=1,
+        min_length=3,
+        max_length=500,
         description="Solicitud de flete o pregunta en lenguaje natural.",
         examples=["Cotiza un flete de carga liviana desde Talagante a San Bernardo"],
     )
@@ -32,3 +35,16 @@ class EstadoEnvio(BaseModel):
 
 class Salud(BaseModel):
     estado: str = Field(description="Estado de disponibilidad del servicio.")
+
+
+class CampoInvalido(BaseModel):
+    campo: str = Field(description="Campo que no cumple la regla de validación.")
+    problema: str = Field(description="Descripción de la regla incumplida.")
+
+
+class ErrorRespuesta(BaseModel):
+    codigo: str = Field(description="Código estable del error.")
+    mensaje: str = Field(description="Descripción del error.")
+    campos: list[CampoInvalido] | None = Field(
+        default=None, description="Errores por campo, cuando corresponda."
+    )
