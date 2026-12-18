@@ -81,7 +81,7 @@ def ejecutar(ruta):
         ("DF-3", "servicio accesible desde fuera", escucha_afuera(ins)),
         ("DF-4", "usuario sin privilegios", usuario_comun(ins)),
         ("DF-5", "sin variables con nombres de secretos", sin_secretos(ins)),
-        ("DF-6", ".dockerignore con lo sensible", ignora_lo_sensible(DIRECTORIO / ".dockerignore")),
+        ("DF-6", ".dockerignore con lo sensible", ignora_lo_sensible(ruta.parent / ".dockerignore")),
         ("DF-7", "comprobacion de salud", con_salud(ins)),
     ]
     for identificador, descripcion, (ok, evidencia) in comprobaciones:
