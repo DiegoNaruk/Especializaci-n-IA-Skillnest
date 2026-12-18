@@ -5,7 +5,8 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from servicio.main import app
+from MODULO_03.Bloque_37.servicio import logica
+from MODULO_03.Bloque_37.servicio.main import app
 from verificar_servicio import verificar
 
 
@@ -48,7 +49,7 @@ class ServicioTest(unittest.TestCase):
 
     def test_verificador_informa_respuesta_rota(self) -> None:
         salida = io.StringIO()
-        with patch("servicio.logica.responder", return_value=None), contextlib.redirect_stdout(salida):
+        with patch.object(logica, "responder", return_value=None), contextlib.redirect_stdout(salida):
             self.assertFalse(verificar())
         self.assertIn("PASA DOC-1", salida.getvalue())
         self.assertIn("FALLA CA-01", salida.getvalue())

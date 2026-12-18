@@ -2,7 +2,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from MODULO_03.Bloque_36.casos import CASOS, ejecutar_caso
-from servicio.main import app
+from MODULO_03.Bloque_37.servicio import logica
+from MODULO_03.Bloque_37.servicio.main import app
 
 
 cliente = TestClient(app, raise_server_exceptions=False)
@@ -21,7 +22,7 @@ def test_error_interno_no_expone_detalles(monkeypatch, caplog):
     def fallar(_consulta):
         raise RuntimeError("detalle interno confidencial")
 
-    monkeypatch.setattr("servicio.logica.responder", fallar)
+    monkeypatch.setattr(logica, "responder", fallar)
     respuesta = cliente.post("/consulta", json={"consulta": "consulta válida"})
     assert respuesta.status_code == 500
     assert respuesta.json()["codigo"] == "error_interno"

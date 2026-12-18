@@ -3,7 +3,7 @@ import re
 import unicodedata
 from pathlib import Path
 
-from servicio.esquemas import EstadoEnvio, Respuesta, TarifaDesglosada
+from MODULO_03.Bloque_37.servicio.esquemas import EstadoEnvio, Respuesta, TarifaDesglosada
 
 
 TARIFARIO = json.loads(

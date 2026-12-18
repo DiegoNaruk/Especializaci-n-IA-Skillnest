@@ -2,8 +2,9 @@ from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Path
 
-from servicio import errores, logica
-from servicio.esquemas import Consulta, ErrorRespuesta, EstadoEnvio, Respuesta, Salud
+from MODULO_03.Bloque_37.servicio import logica
+from MODULO_03.Bloque_37.servicio import errores
+from MODULO_03.Bloque_37.servicio.esquemas import Consulta, ErrorRespuesta, EstadoEnvio, Respuesta, Salud
 
 
 app = FastAPI(

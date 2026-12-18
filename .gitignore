@@ -1,1 +1,4 @@
 /vectorstore/
+.env
+.env.*
+!.env.example

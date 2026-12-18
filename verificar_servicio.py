@@ -2,7 +2,7 @@ from collections.abc import Callable
 
 from fastapi.testclient import TestClient
 
-from servicio.main import app
+from MODULO_03.Bloque_37.servicio.main import app
 
 
 cliente = TestClient(app)
