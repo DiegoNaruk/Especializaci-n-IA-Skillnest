@@ -1,5 +1,6 @@
 import subprocess
 
+import httpx2
 import pytest
 
 from MODULO_03.Bloque_41 import registrar_ejecucion as registro
@@ -71,3 +72,18 @@ def test_composicion_no_sana_no_se_registra(monkeypatch):
     monkeypatch.setattr(registro, "comando", lambda *args: salida if "compose" in args else "sha256:abc")
     with pytest.raises(RuntimeError, match="interfaz no está sano"):
         registro.imagenes("prueba")
+
+
+def test_modo_del_registro_proviene_de_salud_y_exige_motivo():
+    def responder(request):
+        return httpx2.Response(200, json={"modelo_activo": "respaldo", "motivo": "cliente no integrado"})
+
+    with httpx2.Client(transport=httpx2.MockTransport(responder)) as cliente:
+        assert registro.modelo_en_salud(cliente) == ("respaldo", "Reglas simuladas; cliente no integrado")
+
+    def sin_motivo(request):
+        return httpx2.Response(200, json={"modelo_activo": "respaldo"})
+
+    with httpx2.Client(transport=httpx2.MockTransport(sin_motivo)) as cliente:
+        with pytest.raises(ValueError, match="motivo"):
+            registro.modelo_en_salud(cliente)

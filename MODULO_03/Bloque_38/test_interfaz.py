@@ -41,5 +41,19 @@ def test_respuesta_invalida_de_la_api_devuelve_502(monkeypatch):
     assert cliente.get("/preguntar", params={"texto": "Cotiza un flete"}).status_code == 502
 
 
+def test_motor_no_disponible_se_comunica_como_503(monkeypatch):
+    def responder(url, **_opciones):
+        return httpx2.Response(
+            503, json={"codigo": "modelo_no_disponible", "mensaje": "detalle interno"},
+            request=httpx2.Request("POST", url),
+        )
+
+    monkeypatch.setattr(interfaz.httpx2, "post", responder)
+    respuesta = cliente.get("/preguntar", params={"texto": "Cotiza un flete"})
+    assert respuesta.status_code == 503
+    assert respuesta.json()["codigo"] == "modelo_no_disponible"
+    assert "detalle interno" not in respuesta.text
+
+
 def test_consulta_con_solo_espacios_no_llega_a_la_api():
     assert cliente.get("/preguntar", params={"texto": "   "}).status_code == 422

@@ -26,3 +26,7 @@ confirmar. El hash identifica el último commit, pero no identifica por sí solo
 esos cambios. El registro incluye el ID de la imagen usada por cada contenedor
 en ejecución. La detección de secretos es preventiva y basada en
 patrones; no garantiza detectar todas las credenciales.
+
+La selección explícita del motor de respaldo, sus límites y su condición de
+retiro se describen en [respaldos.md](docs/respaldos.md). El registro consulta
+el motor activo en `/salud` y cuenta también las pruebas omitidas.

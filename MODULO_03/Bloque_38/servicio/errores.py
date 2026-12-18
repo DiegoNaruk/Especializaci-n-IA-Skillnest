@@ -6,12 +6,21 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from MODULO_03.Bloque_38.servicio.respaldo import ModeloNoDisponible
+
 
 logger = logging.getLogger("servicio")
 CODIGOS = {404: "no_encontrado", 405: "metodo_no_permitido"}
 
 
 def registrar(app: FastAPI) -> None:
+    @app.exception_handler(ModeloNoDisponible)
+    async def modelo_no_disponible(_request: Request, exc: ModeloNoDisponible) -> JSONResponse:
+        return JSONResponse(
+            status_code=503,
+            content={"codigo": "modelo_no_disponible", "mensaje": f"El motor no está disponible: {exc}."},
+        )
+
     @app.exception_handler(RequestValidationError)
     async def entrada_invalida(_request: Request, exc: RequestValidationError) -> JSONResponse:
         campos = [

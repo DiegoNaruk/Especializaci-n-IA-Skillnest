@@ -30,6 +30,7 @@ PRUEBAS = (
     "MODULO_03/Bloque_39/Tests",
     "MODULO_03/Bloque_36/tests/test_api.py",
     "MODULO_03/Bloque_38/servicio/test_servicio.py",
+    "MODULO_03/Bloque_38/servicio/test_respaldo.py",
     "MODULO_03/Bloque_38/test_interfaz.py",
     "MODULO_03/Bloque_41/test_registrar_ejecucion.py",
 )
@@ -38,7 +39,7 @@ COMPONENTES = (
     ("API", "real", "FastAPI en contenedor"),
     ("Lógica de cotización", "simulado", "Reglas y tarifario local de prueba"),
     ("Estado de envíos", "simulado", "Pedido de ejemplo en memoria"),
-    ("Modelo y recuperación", "no usados", "La composición no utiliza modelo ni RAG"),
+    ("Recuperación RAG", "no usada", "La composición no utiliza recuperación RAG"),
 )
 PARTE_MANUAL = """## Qué se observó
 
@@ -105,9 +106,12 @@ def imagenes(proyecto: str) -> list[str]:
     return resultado
 
 
-def pruebas() -> tuple[int, int]:
+def pruebas() -> tuple[int, int, int]:
     entorno = os.environ.copy()
-    entorno.update(PYTHONDONTWRITEBYTECODE="1", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
+    entorno.update(
+        PYTHONDONTWRITEBYTECODE="1", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1",
+        MODELO="simulado", PERMITIR_RESPALDO="0", GEMINI_API_KEY="",
+    )
     resultado = subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *PRUEBAS],
         cwd=RAIZ, capture_output=True, text=True, env=entorno, check=False, timeout=180,
@@ -117,11 +121,36 @@ def pruebas() -> tuple[int, int]:
     texto = resultado.stdout + resultado.stderr
     aprobadas = re.search(r"\b(\d+) passed\b", texto)
     fallidas = re.search(r"\b(\d+) failed\b", texto)
+    omitidas = re.search(r"\b(\d+) skipped\b", texto)
     if not aprobadas and not fallidas:
         raise RuntimeError("No se pudieron leer los resultados de pytest.")
     if resultado.returncode == 1 and not fallidas:
         raise RuntimeError("pytest informó un fallo sin un resumen interpretable.")
-    return int(aprobadas.group(1)) if aprobadas else 0, int(fallidas.group(1)) if fallidas else 0
+    return (
+        int(aprobadas.group(1)) if aprobadas else 0,
+        int(fallidas.group(1)) if fallidas else 0,
+        int(omitidas.group(1)) if omitidas else 0,
+    )
+
+
+def modelo_en_salud(cliente: httpx2.Client) -> tuple[str, str]:
+    respuesta = cliente.get(ee.DESTINOS["api"] + "/salud")
+    respuesta.raise_for_status()
+    datos = respuesta.json()
+    if not isinstance(datos, dict):
+        raise ValueError("La API no informó un motor activo válido.")
+    modelo = datos.get("modelo_activo")
+    if not isinstance(modelo, str) or modelo not in {"simulado", "respaldo", "real"}:
+        raise ValueError("La API no informó un motor activo válido.")
+    if modelo == "respaldo":
+        motivo = datos.get("motivo")
+        if not isinstance(motivo, str) or not motivo.strip():
+            raise ValueError("La API no informó el motivo del respaldo.")
+        motivo = motivo.replace("|", r"\|").replace("\n", " ")
+        return modelo, f"Reglas simuladas; {motivo}"
+    if modelo == "simulado":
+        return modelo, "Motor de reglas simuladas; no utiliza un modelo generativo"
+    return modelo, "Motor real declarado por la API"
 
 
 def zona_automatica(proyecto: str) -> str:
@@ -130,12 +159,13 @@ def zona_automatica(proyecto: str) -> str:
         disponible, detalle = verificador.solucion_responde(cliente)
         if not disponible:
             raise RuntimeError(f"La solución no responde correctamente: {detalle}.")
+        modelo, detalle_modelo = modelo_en_salud(cliente)
         resultados = ee.correr(cliente, "interfaz")
     if len(resultados) != len(ee.ESCENARIOS):
         raise RuntimeError("La ejecución no devolvió todos los escenarios.")
     if any(resultado["estado"] == 0 for resultado in resultados):
         raise RuntimeError("La solución dejó de responder durante los escenarios.")
-    pasan, fallan = pruebas()
+    pasan, fallan, omitidas = pruebas()
     filas = verificador.leer_bitacora()
     valida, detalle = verificador.bitacora_completa(filas)
     if not valida:
@@ -155,10 +185,11 @@ def zona_automatica(proyecto: str) -> str:
         "", "## Componentes", "", "| Componente | Modo | Detalle |", "|---|---|---|",
     ]
     lineas.extend(f"| {nombre} | {modo} | {detalle} |" for nombre, modo, detalle in COMPONENTES)
+    lineas.append(f"| Motor de respuestas | {modelo} | {detalle_modelo} |")
     lineas.extend([
         "", "## Resultados", "",
         f"- Escenarios: {cumplidos} de {len(resultados)} cumplidos por la interfaz.",
-        f"- Pruebas automáticas: {pasan} pasan, {fallan} fallan.",
+        f"- Pruebas automáticas: {pasan} pasan, {fallan} fallan, {omitidas} omitidas.",
         f"- Ajustes: {len(filas)} iteraciones, {conservadas} conservadas "
         "([bitácora](../../Bloque_40/docs/bitacora_ajustes.md)).",
         "", "| Escenario | Categoría | Resultado |", "|---|---|---|",
@@ -197,7 +228,7 @@ def main() -> int:
     args = parser.parse_args()
     try:
         registrar(args.proyecto)
-    except (OSError, UnicodeError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+    except (OSError, UnicodeError, ValueError, RuntimeError, subprocess.SubprocessError, httpx2.HTTPError) as error:
         print(f"No se pudo generar el registro: {error}", file=sys.stderr)
         return 1
     print(f"Registro escrito en {REGISTRO.relative_to(RAIZ)}")

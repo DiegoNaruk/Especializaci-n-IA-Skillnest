@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -25,6 +27,9 @@ class Respuesta(BaseModel):
     )
     condiciones: str | None = Field(description="Condiciones de la estimación, si existe.")
     fuentes: list[str] = Field(description="Nombres de los datos simulados consultados.")
+    modelo_activo: Literal["simulado", "respaldo", "real"] | None = Field(
+        default=None, description="Motor que atendió la consulta; el respaldo usa reglas simuladas."
+    )
 
 
 class EstadoEnvio(BaseModel):
@@ -37,6 +42,10 @@ class Salud(BaseModel):
     estado: str = Field(description="Estado de disponibilidad del servicio.")
     entorno: str = Field(description="Entorno de ejecución configurado.")
     modelo: str = Field(description="Indica si existe una clave, sin revelar su valor.")
+    modelo_activo: Literal["simulado", "respaldo", "real"] = Field(
+        description="Motor seleccionado para las consultas."
+    )
+    motivo: str | None = Field(default=None, description="Razón por la que se usa el respaldo.")
 
 
 class CampoInvalido(BaseModel):

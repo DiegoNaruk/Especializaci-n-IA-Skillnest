@@ -134,7 +134,7 @@ def revision_valida():
 
 def sin_secretos():
     resultado = subprocess.run(
-        [sys.executable, "-u", str(DIRECTORIO / "buscar_secretos.py"), "friendly-flete/api:0.3"],
+        [sys.executable, "-u", str(DIRECTORIO / "buscar_secretos.py"), "friendly-flete/api:0.4"],
         cwd=RAIZ, capture_output=True, text=True,
     )
     lineas = resultado.stdout.strip().splitlines()
