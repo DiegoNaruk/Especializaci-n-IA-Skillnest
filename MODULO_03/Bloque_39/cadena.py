@@ -1,10 +1,7 @@
 import unicodedata
-from typing import Protocol, TypedDict
+from typing import Protocol
 
-
-class Fragmento(TypedDict):
-    fuente: str
-    texto: str
+from MODULO_03.Bloque_39.contratos import Fragmento, exigir
 
 
 class EntradaManual(Fragmento):
@@ -73,6 +70,8 @@ def ejecutar(pregunta: str, modelo: Modelo | None = None) -> tuple[str, list[str
     if modelo is None:
         modelo = ModeloSimulado()
     fragmentos = recuperar(pregunta)
+    exigir(list[Fragmento], fragmentos, "recuperar")
     prompt = construir_prompt(pregunta, fragmentos)
     respuesta = modelo.generar(prompt)
+    exigir(str, respuesta, "generar")
     return empaquetar(respuesta, fragmentos)

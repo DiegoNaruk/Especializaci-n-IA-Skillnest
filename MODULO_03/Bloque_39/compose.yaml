@@ -1,0 +1,19 @@
+name: friendly-flete-bloque39
+
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:19000:8000"
+
+  interfaz:
+    build:
+      context: ../Bloque_38/interfaz
+      dockerfile: dockerfile
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:19080:8000"
+    depends_on:
+      api:
+        condition: service_healthy
